@@ -44,20 +44,11 @@
     }
 
     .board-bg {
-      position: fixed;
-      inset: 0;
-      perspective: 700px;
-      overflow: hidden;
-      z-index: 0;
-      pointer-events: none;
+      position: fixed; inset: 0; perspective: 700px; overflow: hidden; z-index: 0; pointer-events: none;
     }
 
     .board-grid {
-      position: absolute;
-      width: 180vw;
-      height: 180vh;
-      left: -40vw;
-      top: 15%;
+      position: absolute; width: 180vw; height: 180vh; left: -40vw; top: 15%;
       background-image:
         linear-gradient(45deg, rgba(255, 255, 255, 0.03) 25%, transparent 25%),
         linear-gradient(-45deg, rgba(255, 255, 255, 0.03) 25%, transparent 25%),
@@ -65,8 +56,7 @@
         linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.03) 75%);
       background-size: 96px 96px;
       background-position: 0 0, 0 48px, 48px -48px, -48px 0;
-      transform: rotateX(62deg);
-      transform-origin: center top;
+      transform: rotateX(62deg); transform-origin: center top;
       animation: drift 18s linear infinite;
       mask-image: radial-gradient(ellipse at center top, rgba(0, 0, 0, 0.9) 10%, transparent 72%);
       -webkit-mask-image: radial-gradient(ellipse at center top, rgba(0, 0, 0, 0.9) 10%, transparent 72%);
@@ -78,28 +68,15 @@
     }
 
     .glow-orb {
-      position: fixed;
-      width: 520px;
-      height: 520px;
-      border-radius: 50%;
+      position: fixed; width: 520px; height: 520px; border-radius: 50%;
       background: radial-gradient(circle, rgba(59, 130, 246, 0.14) 0%, transparent 70%);
-      top: 10%;
-      left: 50%;
-      transform: translateX(-50%);
-      pointer-events: none;
-      z-index: 0;
+      top: 10%; left: 50%; transform: translateX(-50%); pointer-events: none; z-index: 0;
     }
 
     .hidden { display: none !important; }
 
-    /* Intro Screen */
     .container {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 560px;
-      padding: 2rem;
-      text-align: center;
+      position: relative; z-index: 1; width: 100%; max-width: 560px; padding: 2rem; text-align: center;
       animation: fadeUp 0.6s ease-out both;
     }
 
@@ -109,215 +86,107 @@
     }
 
     .logo-wrap {
-      width: 72px;
-      height: 72px;
-      margin: 0 auto 1.25rem;
-      border-radius: 18px;
-      background: linear-gradient(145deg, #1b202b, #111318);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 72px; height: 72px; margin: 0 auto 1.25rem; border-radius: 18px;
+      background: linear-gradient(145deg, #1b202b, #111318); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
       box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5), 0 0 28px var(--accent-glow);
     }
 
-    .logo-wrap svg {
-      width: 38px;
-      height: 38px;
-      stroke: var(--text);
-      fill: none;
-    }
+    .logo-wrap svg { width: 38px; height: 38px; stroke: var(--text); fill: none; }
 
     h1 {
-      font-size: clamp(2.6rem, 7vw, 3.6rem);
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      line-height: 1.05;
+      font-size: clamp(2.6rem, 7vw, 3.6rem); font-weight: 900; letter-spacing: 0.08em; line-height: 1.05;
       margin-bottom: 0.6rem;
       background: linear-gradient(180deg, #ffffff 0%, #b8c2d1 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
 
     .tagline {
-      font-size: 1rem;
-      font-weight: 500;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 2.5rem;
+      font-size: 1rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 2.5rem;
     }
 
     .menu { display: flex; flex-direction: column; gap: 0.85rem; }
 
     .btn {
-      width: 100%;
-      padding: 1rem 1.25rem;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 1rem;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
+      width: 100%; padding: 1rem 1.25rem; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-family: inherit; font-size: 1rem; font-weight: 600;
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer;
       transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
     }
 
-    .btn:hover {
-      background: var(--surface-hover);
-      border-color: #3a4252;
-      transform: translateY(-2px);
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      box-shadow: 0 8px 24px var(--accent-glow);
-    }
-
+    .btn:hover { background: var(--surface-hover); border-color: #3a4252; transform: translateY(-2px); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); box-shadow: 0 8px 24px var(--accent-glow); }
     .btn-primary:hover { background: #2563eb; border-color: #2563eb; }
-
     .btn-left { display: flex; align-items: center; gap: 0.75rem; }
 
     .badge {
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding: 0.25rem 0.55rem;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.16);
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.25rem 0.55rem; border-radius: 999px; background: rgba(255, 255, 255, 0.16);
     }
 
     .badge-soon { background: rgba(156, 163, 175, 0.14); color: var(--muted); }
+    .footer { margin-top: 2rem; font-size: 0.78rem; color: #6b7280; letter-spacing: 0.04em; }
 
-    .footer {
-      margin-top: 2rem;
-      font-size: 0.78rem;
-      color: #6b7280;
-      letter-spacing: 0.04em;
-    }
-
-    /* Game View */
     .game-shell {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 1040px;
-      padding: 1.25rem;
-      display: grid;
-      grid-template-columns: minmax(290px, 570px) minmax(260px, 1fr);
-      gap: 1.5rem;
-      align-items: start;
-      animation: fadeUp 0.35s ease-out both;
+      position: relative; z-index: 1; width: 100%; max-width: 1040px; padding: 1.25rem;
+      display: grid; grid-template-columns: minmax(290px, 570px) minmax(260px, 1fr);
+      gap: 1.5rem; align-items: start; animation: fadeUp 0.35s ease-out both;
     }
 
     @media (max-width: 860px) {
       .game-shell { grid-template-columns: 1fr; max-width: 560px; }
     }
 
-    .board-row {
-      display: grid;
-      grid-template-columns: 22px 1fr;
-      gap: 0.55rem;
-      align-items: stretch;
-    }
+    .board-row { display: grid; grid-template-columns: 24px 1fr; gap: 0.55rem; align-items: stretch; }
 
     .eval-bar {
-      width: 22px;
-      border-radius: 6px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: #111827;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      position: relative;
+      width: 24px; border-radius: 6px; overflow: hidden; border: 1px solid var(--border);
+      background: #111827; display: flex; flex-direction: column; justify-content: flex-end; position: relative;
     }
 
-    .eval-white {
-      width: 100%;
-      height: 50%;
-      background: #f9fafb;
-      transition: height 0.35s ease;
-    }
+    .eval-white { width: 100%; height: 50%; background: #f9fafb; transition: height 0.35s ease; }
 
     .eval-label {
-      position: absolute;
-      width: 100%;
-      text-align: center;
-      font-size: 0.62rem;
-      font-weight: 800;
-      top: 4px;
-      color: #fff;
-      text-shadow: 0 1px 2px #000;
-      pointer-events: none;
+      position: absolute; width: 100%; text-align: center; font-size: 0.58rem; font-weight: 800;
+      top: 4px; color: #fff; text-shadow: 0 1px 2px #000; pointer-events: none;
     }
 
     .board-column { display: flex; flex-direction: column; gap: 0.65rem; }
 
     .player-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.6rem 0.85rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.9rem;
+      display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0.85rem;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px; font-size: 0.9rem;
     }
 
     .player-info { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; }
 
     .elo-pill {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--accent);
-      background: rgba(59, 130, 246, 0.14);
-      padding: 0.15rem 0.5rem;
-      border-radius: 999px;
+      font-size: 0.72rem; font-weight: 700; color: var(--accent);
+      background: rgba(59, 130, 246, 0.14); padding: 0.15rem 0.5rem; border-radius: 999px;
     }
 
     .status-dot { width: 9px; height: 9px; border-radius: 50%; background: #4b5563; }
     .status-dot.active { background: var(--green); box-shadow: 0 0 8px var(--green); }
 
     .board {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      grid-template-rows: repeat(8, 1fr);
-      border-radius: 10px;
-      overflow: hidden;
-      border: 2px solid var(--border);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-      user-select: none;
+      width: 100%; aspect-ratio: 1 / 1; display: grid;
+      grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
+      border-radius: 10px; overflow: hidden; border: 2px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); user-select: none;
     }
 
     .square {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: clamp(2rem, 6vw, 3.5rem);
-      cursor: pointer;
+      position: relative; display: flex; align-items: center; justify-content: center;
+      font-size: clamp(2rem, 6vw, 3.5rem); cursor: pointer;
     }
 
     .square.light { background-color: var(--sq-light); }
     .square.dark { background-color: var(--sq-dark); }
     .square.last-move::after { content: ''; position: absolute; inset: 0; background: var(--sq-last); pointer-events: none; }
     .square.best-move::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: var(--sq-best);
-      box-shadow: inset 0 0 0 3px var(--green);
-      z-index: 1;
-      pointer-events: none;
+      content: ''; position: absolute; inset: 0; background: var(--sq-best);
+      box-shadow: inset 0 0 0 3px var(--green); z-index: 1; pointer-events: none;
     }
     .square.selected { background-color: var(--sq-selected) !important; }
     .square.in-check { background: radial-gradient(circle, #ef4444 0%, #991b1b 75%) !important; }
@@ -342,27 +211,17 @@
     .square.light .coord { color: var(--sq-dark); }
     .square.dark .coord { color: var(--sq-light); }
 
-    /* Side Panel */
     .side-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.25rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.9rem;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 1.25rem; display: flex; flex-direction: column; gap: 0.9rem;
     }
 
     .panel-header { display: flex; align-items: center; justify-content: space-between; }
     .panel-title { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.04em; }
 
     .status-banner {
-      padding: 0.65rem 0.85rem;
-      border-radius: 8px;
-      background: #101318;
-      border: 1px solid var(--border);
-      font-size: 0.88rem;
-      font-weight: 600;
+      padding: 0.65rem 0.85rem; border-radius: 8px; background: #101318;
+      border: 1px solid var(--border); font-size: 0.88rem; font-weight: 600;
     }
 
     .status-banner.win { border-color: var(--green); color: var(--green); }
@@ -374,9 +233,9 @@
     }
 
     select {
-      width: 100%; padding: 0.6rem 0.75rem; border-radius: 8px;
-      background: #101318; border: 1px solid var(--border); color: var(--text);
-      font-family: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+      width: 100%; padding: 0.6rem 0.75rem; border-radius: 8px; background: #101318;
+      border: 1px solid var(--border); color: var(--text); font-family: inherit;
+      font-size: 0.88rem; font-weight: 600; cursor: pointer;
     }
 
     .move-list {
@@ -397,6 +256,7 @@
     .tag-brilliant { background: rgba(6, 182, 212, 0.22); color: #22d3ee; }
     .tag-great { background: rgba(59, 130, 246, 0.22); color: #60a5fa; }
     .tag-best { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .tag-good { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; }
     .tag-inaccuracy { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
     .tag-mistake { background: rgba(249, 115, 22, 0.22); color: #fb923c; }
     .tag-blunder { background: rgba(239, 68, 68, 0.24); color: #f87171; }
@@ -467,15 +327,15 @@
       </button>
       <button class="btn" onclick="openReviewFromMenu()">
         <span class="btn-left"><span>📊</span><span>Game Review</span></span>
-        <span class="badge">Step 3</span>
+        <span class="badge">Upgraded</span>
       </button>
-      <button class="btn" onclick="openModal('Coach Mode', 'Coming up in Step 4: get real-time hints, threat alerts, and plain-English explanations right after each move.')">
+      <button class="btn" onclick="openModal('Coach Mode', 'Coming up next in Step 4: real-time hints, threat alerts, and plain-English explanations right after each move.')">
         <span class="btn-left"><span>🧠</span><span>Coach Mode</span></span>
         <span class="badge badge-soon">Step 4</span>
       </button>
     </div>
 
-    <div class="footer">CORE CHESS &bull; Step 3: Game Review &amp; Accuracy</div>
+    <div class="footer">CORE CHESS &bull; Alpha-Beta Engine &amp; Deep Game Review</div>
   </main>
 
   <!-- GAME & REVIEW VIEW -->
@@ -484,8 +344,8 @@
       <div class="player-bar">
         <div class="player-info">
           <span class="status-dot" id="botDot"></span>
-          <span id="botNameLabel">CoreBot Casual</span>
-          <span class="elo-pill" id="botEloLabel">800 Elo</span>
+          <span id="botNameLabel">CoreBot Club</span>
+          <span class="elo-pill" id="botEloLabel">1200 Elo</span>
         </div>
         <span id="botThinking" style="font-size:0.8rem;color:var(--muted);"></span>
       </div>
@@ -519,8 +379,9 @@
         <label class="field-label" for="botSelect">Bot Opponent</label>
         <select id="botSelect" onchange="updateBotMeta()">
           <option value="400">CoreBot Rookie (400 Elo — Random)</option>
-          <option value="800" selected>CoreBot Casual (800 Elo — Captures)</option>
-          <option value="1200">CoreBot Club (1200 Elo — Tactical)</option>
+          <option value="800">CoreBot Casual (800 Elo — Positional)</option>
+          <option value="1200" selected>CoreBot Club (1200 Elo — Alpha-Beta 2)</option>
+          <option value="1600">CoreBot Core (1600 Elo — Alpha-Beta 3)</option>
         </select>
       </div>
 
@@ -575,18 +436,79 @@
     const PIECE_VALUES = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
     const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 
+    // Piece-square tables (White perspective, index 0 = a8, 63 = h1)
+    const PST = {
+      p: [
+         0,  0,  0,  0,  0,  0,  0,  0,
+        50, 50, 50, 50, 50, 50, 50, 50,
+        10, 10, 20, 30, 30, 20, 10, 10,
+         5,  5, 10, 27, 27, 10,  5,  5,
+         0,  0,  0, 24, 24,  0,  0,  0,
+         5, -5,-10,  0,  0,-10, -5,  5,
+         5, 10, 10,-20,-20, 10, 10,  5,
+         0,  0,  0,  0,  0,  0,  0,  0
+      ],
+      n: [
+        -50,-40,-30,-30,-30,-30,-40,-50,
+        -40,-20,  0,  0,  0,  0,-20,-40,
+        -30,  0, 10, 15, 15, 10,  0,-30,
+        -30,  5, 15, 20, 20, 15,  5,-30,
+        -30,  0, 15, 20, 20, 15,  0,-30,
+        -30,  5, 10, 15, 15, 10,  5,-30,
+        -40,-20,  0,  5,  5,  0,-20,-40,
+        -50,-40,-30,-30,-30,-30,-40,-50
+      ],
+      b: [
+        -20,-10,-10,-10,-10,-10,-10,-20,
+        -10,  0,  0,  0,  0,  0,  0,-10,
+        -10,  0,  5, 10, 10,  5,  0,-10,
+        -10,  5,  5, 10, 10,  5,  5,-10,
+        -10,  0, 10, 10, 10, 10,  0,-10,
+        -10, 10, 10, 10, 10, 10, 10,-10,
+        -10,  5,  0,  0,  0,  0,  5,-10,
+        -20,-10,-10,-10,-10,-10,-10,-20
+      ],
+      r: [
+         0,  0,  0,  0,  0,  0,  0,  0,
+         5, 10, 10, 10, 10, 10, 10,  5,
+        -5,  0,  0,  0,  0,  0,  0, -5,
+        -5,  0,  0,  0,  0,  0,  0, -5,
+        -5,  0,  0,  0,  0,  0,  0, -5,
+        -5,  0,  0,  0,  0,  0,  0, -5,
+        -5,  0,  0,  0,  0,  0,  0, -5,
+         0,  0,  0,  5,  5,  0,  0,  0
+      ],
+      q: [
+        -20,-10,-10, -5, -5,-10,-10,-20,
+        -10,  0,  0,  0,  0,  0,  0,-10,
+        -10,  0,  5,  5,  5,  5,  0,-10,
+         -5,  0,  5,  5,  5,  5,  0, -5,
+          0,  0,  5,  5,  5,  5,  0, -5,
+        -10,  5,  5,  5,  5,  5,  0,-10,
+        -10,  0,  5,  0,  0,  0,  0,-10,
+        -20,-10,-10, -5, -5,-10,-10,-20
+      ],
+      k: [
+        -30,-40,-40,-50,-50,-40,-40,-30,
+        -30,-40,-40,-50,-50,-40,-40,-30,
+        -30,-40,-40,-50,-50,-40,-40,-30,
+        -30,-40,-40,-50,-50,-40,-40,-30,
+        -20,-30,-30,-40,-40,-30,-30,-20,
+        -10,-20,-20,-20,-20,-20,-20,-10,
+         20, 20,  0,  0,  0,  0, 20, 20,
+         20, 30, 10,  0,  0, 10, 30, 20
+      ]
+    };
+
     let game = new Chess();
     let selectedSquare = null;
     let legalMoves = [];
     let lastMove = null;
     let flipped = false;
     let botTimeout = null;
-
-    // Review state
     let inReview = false;
-    let reviewPositions = []; // { fen, move, classification, bestMove, evalCp }
+    let reviewPositions = [];
     let reviewIndex = 0;
-    let currentEvalCp = 0;
 
     const introScreen = document.getElementById('introScreen');
     const gameScreen = document.getElementById('gameScreen');
@@ -611,52 +533,108 @@
       updateStatus();
     }
 
-    function openReviewFromMenu() {
-      showGame();
-      startReview();
-    }
-
-    function showIntro() {
-      clearTimeout(botTimeout);
-      gameScreen.classList.add('hidden');
-      introScreen.classList.remove('hidden');
-    }
-
+    function openReviewFromMenu() { showGame(); startReview(); }
+    function showIntro() { clearTimeout(botTimeout); gameScreen.classList.add('hidden'); introScreen.classList.remove('hidden'); }
     function openModal(title, description) {
       document.getElementById('modalTitle').textContent = title;
       document.getElementById('modalDesc').textContent = description;
       document.getElementById('modalBackdrop').classList.add('open');
     }
-
     function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 
     function updateBotMeta() {
       const elo = botSelect.value;
-      const names = { '400': 'CoreBot Rookie', '800': 'CoreBot Casual', '1200': 'CoreBot Club' };
+      const names = { '400': 'CoreBot Rookie', '800': 'CoreBot Casual', '1200': 'CoreBot Club', '1600': 'CoreBot Core' };
       botNameLabel.textContent = names[elo] || 'CoreBot';
       botEloLabel.textContent = `${elo} Elo`;
     }
 
     function evaluateWhiteCp(chessInstance) {
-      if (chessInstance.in_checkmate()) return chessInstance.turn() === 'w' ? -10000 : 10000;
-      if (chessInstance.in_draw() || chessInstance.in_stalemate()) return 0;
+      if (chessInstance.in_checkmate()) return chessInstance.turn() === 'w' ? -9999 : 9999;
+      if (chessInstance.in_draw() || chessInstance.in_stalemate() || chessInstance.in_threefold_repetition()) return 0;
+
       const b = chessInstance.board();
       let score = 0;
       for (let r = 0; r < 8; r++) {
         for (let c = 0; c < 8; c++) {
           const p = b[r][c];
           if (!p) continue;
-          const centerBonus = (r >= 2 && r <= 5 && c >= 2 && c <= 5) ? 14 : 0;
-          const val = PIECE_VALUES[p.type] + (p.type === 'k' ? 0 : centerBonus);
+          const idx = r * 8 + c;
+          const pstIdx = p.color === 'w' ? idx : (7 - r) * 8 + c;
+          const val = PIECE_VALUES[p.type] + PST[p.type][pstIdx];
           score += p.color === 'w' ? val : -val;
         }
       }
       return score;
     }
 
+    function orderMoves(moves) {
+      return moves.sort((a, b) => {
+        const scoreA = (a.captured ? PIECE_VALUES[a.captured] * 10 - PIECE_VALUES[a.piece] : 0) + (a.promotion ? 800 : 0);
+        const scoreB = (b.captured ? PIECE_VALUES[b.captured] * 10 - PIECE_VALUES[b.piece] : 0) + (b.promotion ? 800 : 0);
+        return scoreB - scoreA;
+      });
+    }
+
+    function minimax(chessInstance, depth, alpha, beta, isMaximizing) {
+      if (depth === 0 || chessInstance.game_over()) {
+        return evaluateWhiteCp(chessInstance);
+      }
+
+      const moves = orderMoves(chessInstance.moves({ verbose: true }));
+      if (isMaximizing) {
+        let maxEval = -Infinity;
+        for (const m of moves) {
+          chessInstance.move(m);
+          const ev = minimax(chessInstance, depth - 1, alpha, beta, false);
+          chessInstance.undo();
+          if (ev > maxEval) maxEval = ev;
+          if (ev > alpha) alpha = ev;
+          if (beta <= alpha) break;
+        }
+        return maxEval;
+      } else {
+        let minEval = Infinity;
+        for (const m of moves) {
+          chessInstance.move(m);
+          const ev = minimax(chessInstance, depth - 1, alpha, beta, true);
+          chessInstance.undo();
+          if (ev < minEval) minEval = ev;
+          if (ev < beta) beta = ev;
+          if (beta <= alpha) break;
+        }
+        return minEval;
+      }
+    }
+
+    function searchBestMove(chessInstance, depth) {
+      const color = chessInstance.turn();
+      const isWhite = color === 'w';
+      const moves = orderMoves(chessInstance.moves({ verbose: true }));
+      if (!moves.length) return { move: null, evalCp: evaluateWhiteCp(chessInstance) };
+
+      let bestMove = moves[0];
+      let bestVal = isWhite ? -Infinity : Infinity;
+      let alpha = -Infinity;
+      let beta = Infinity;
+
+      for (const m of moves) {
+        chessInstance.move(m);
+        const val = minimax(chessInstance, depth - 1, alpha, beta, !isWhite);
+        chessInstance.undo();
+
+        if (isWhite ? val > bestVal : val < bestVal) {
+          bestVal = val;
+          bestMove = m;
+        }
+        if (isWhite) alpha = Math.max(alpha, val);
+        else beta = Math.min(beta, val);
+      }
+      return { move: bestMove, evalCp: bestVal };
+    }
+
     function updateEvalBar(cp) {
-      currentEvalCp = cp;
       const clamped = Math.max(-1000, Math.min(1000, cp));
       const pct = 50 + (clamped / 1000) * 46;
       evalWhite.style.height = `${pct}%`;
@@ -687,9 +665,7 @@
         }
       }
 
-      const activeLastMove = inReview
-        ? (reviewIndex > 0 ? reviewPositions[reviewIndex].move : null)
-        : lastMove;
+      const activeLastMove = inReview ? (reviewIndex > 0 ? reviewPositions[reviewIndex].move : null) : lastMove;
       const bestMoveObj = inReview && reviewIndex > 0 ? reviewPositions[reviewIndex].bestMove : null;
 
       rankOrder.forEach((rank, rIdx) => {
@@ -757,7 +733,7 @@
 
         if (!game.game_over()) {
           botThinking.textContent = 'Thinking...';
-          botTimeout = setTimeout(makeBotMove, 400);
+          botTimeout = setTimeout(makeBotMove, 180);
         }
         return;
       }
@@ -779,40 +755,16 @@
       if (!moves.length) return;
 
       const elo = botSelect.value;
-      let chosen = moves[Math.floor(Math.random() * moves.length)];
+      let chosen;
 
-      if (elo === '800') {
-        const captures = moves.filter(m => m.captured);
-        if (captures.length > 0 && Math.random() < 0.75) {
-          captures.sort((a, b) => PIECE_VALUES[b.captured] - PIECE_VALUES[a.captured]);
-          chosen = captures[0];
-        }
+      if (elo === '400') {
+        chosen = moves[Math.floor(Math.random() * moves.length)];
+      } else if (elo === '800') {
+        chosen = searchBestMove(game, 1).move;
       } else if (elo === '1200') {
-        let bestScore = -Infinity;
-        let bestMoves = [];
-        for (const m of moves) {
-          game.move(m);
-          let score;
-          if (game.in_checkmate()) score = 999999;
-          else {
-            const replies = game.moves({ verbose: true });
-            let worst = Infinity;
-            if (!replies.length) worst = 0;
-            else {
-              for (const rep of replies) {
-                game.move(rep);
-                const ev = game.in_checkmate() ? -999999 : -evaluateWhiteCp(game);
-                if (ev < worst) worst = ev;
-                game.undo();
-              }
-            }
-            score = worst + Math.random() * 15;
-          }
-          game.undo();
-          if (score > bestScore) { bestScore = score; bestMoves = [m]; }
-          else if (score === bestScore) bestMoves.push(m);
-        }
-        chosen = bestMoves[Math.floor(Math.random() * bestMoves.length)];
+        chosen = searchBestMove(game, 2).move;
+      } else {
+        chosen = searchBestMove(game, 3).move;
       }
 
       const move = game.move(chosen);
@@ -852,42 +804,24 @@
       }
     }
 
-    function findBestMoveForSide(chessInstance, color) {
-      const moves = chessInstance.moves({ verbose: true });
-      if (!moves.length) return { move: null, evalCp: evaluateWhiteCp(chessInstance) };
-
-      let bestMove = moves[0];
-      let bestVal = color === 'w' ? -Infinity : Infinity;
-
-      for (const m of moves) {
-        chessInstance.move(m);
-        const val = evaluateWhiteCp(chessInstance);
-        chessInstance.undo();
-        if (color === 'w' ? val > bestVal : val < bestVal) {
-          bestVal = val;
-          bestMove = m;
-        }
-      }
-      return { move: bestMove, evalCp: bestVal };
-    }
-
     function classifyMove(color, beforeCp, afterCp, bestCp, move, afterChess) {
+      // Loss relative to the best depth-2 line (positive = worse than best)
       const loss = color === 'w' ? (bestCp - afterCp) : (afterCp - bestCp);
-      const isSacrifice = Boolean(move.captured) && PIECE_VALUES[move.captured] < 300 && afterChess.in_check();
-      const wasLosingBefore = color === 'w' ? beforeCp < -150 : beforeCp > 150;
-      const savedPosition = color === 'w' ? afterCp >= -40 : afterCp <= 40;
+      const isSacrifice = Boolean(move.captured) && PIECE_VALUES[move.captured] < PIECE_VALUES[move.piece];
+      const wasLosing = color === 'w' ? beforeCp < -120 : beforeCp > 120;
+      const nowGood = color === 'w' ? afterCp >= -30 : afterCp <= 30;
 
-      if (loss <= 25 && (isSacrifice || (wasLosingBefore && savedPosition))) {
+      if (loss <= 25 && (isSacrifice || (wasLosing && nowGood && afterChess.in_check()))) {
         return { label: 'Brilliant', sym: '!!', cls: 'tag-brilliant', acc: 100 };
       }
-      if (loss <= 35 && Math.abs(bestCp - beforeCp) >= 180) {
+      if (loss <= 30 && Math.abs(bestCp - beforeCp) >= 180) {
         return { label: 'Great', sym: '!', cls: 'tag-great', acc: 98 };
       }
       if (loss <= 20) return { label: 'Best', sym: '★', cls: 'tag-best', acc: 100 };
-      if (loss <= 65) return { label: 'Good', sym: '✓', cls: 'tag-best', acc: 90 };
-      if (loss <= 140) return { label: 'Inaccuracy', sym: '?!', cls: 'tag-inaccuracy', acc: 72 };
-      if (loss <= 290) return { label: 'Mistake', sym: '?', cls: 'tag-mistake', acc: 45 };
-      return { label: 'Blunder', sym: '??', cls: 'tag-blunder', acc: 15 };
+      if (loss <= 65) return { label: 'Good', sym: '✓', cls: 'tag-good', acc: 88 };
+      if (loss <= 140) return { label: 'Inaccuracy', sym: '?!', cls: 'tag-inaccuracy', acc: 68 };
+      if (loss <= 280) return { label: 'Mistake', sym: '?', cls: 'tag-mistake', acc: 40 };
+      return { label: 'Blunder', sym: '??', cls: 'tag-blunder', acc: 10 };
     }
 
     function startReview() {
@@ -916,9 +850,14 @@
       for (const m of history) {
         const color = replay.turn();
         const beforeCp = evaluateWhiteCp(replay);
-        const bestInfo = findBestMoveForSide(replay, color);
+        // Depth-2 search checks opponent replies so hanging pieces get caught
+        const bestInfo = searchBestMove(replay, 2);
+
         const afterMove = replay.move(m);
-        const afterCp = evaluateWhiteCp(replay);
+        // Evaluate resulting position with depth-1 reply check
+        const afterCp = replay.game_over()
+          ? evaluateWhiteCp(replay)
+          : minimax(replay, 1, -Infinity, Infinity, replay.turn() === 'w');
 
         const classification = classifyMove(color, beforeCp, afterCp, bestInfo.evalCp, afterMove, replay);
         counts[classification.label] = (counts[classification.label] || 0) + 1;
@@ -962,7 +901,7 @@
         noteEl.textContent = 'Starting position. Use Prev/Next or click any move.';
       } else {
         const bestSan = entry.bestMove ? entry.bestMove.san : '—';
-        noteEl.textContent = `${entry.move.san} is ${entry.classification.label} (${entry.classification.sym}). Best top-line idea: ${bestSan}.`;
+        noteEl.textContent = `${entry.move.san} is ${entry.classification.label} (${entry.classification.sym}). Best move: ${bestSan}.`;
       }
       renderBoard();
       updateStatus();
