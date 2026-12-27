@@ -78,4 +78,16 @@ $('tPlay').onclick=()=>show('play');$('tPuz').onclick=()=>show('puz');$('tRev').
 show('play');
 function pickCoach(){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:var(--bg);display:flex;flex-wrap:wrap;align-content:safe center;justify-content:center;gap:10px;padding:16px;overflow:auto;z-index:9';d.innerHTML='<h1 style="width:100%;text-align:center">Pick your coach</h1>';coaches.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c[0];b.onclick=()=>{coach=i;d.remove();show('play')};d.appendChild(b)});document.body.appendChild(d)}
 $('login').onsubmit=e=>{e.preventDefault();const n=$('name').value.trim();if(n){signIn(n);pickCoach()}};
+bots.push(['Play your coach',2,0]);
+const book=['e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7','e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6','e4 e5 Nf3 Nf6 Nxe5 d6','e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6','e4 c5 Nf3 Nc6 d4 cxd4 Nxd4','e4 e6 d4 d5 Nc3 Nf6','e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5','e4 d5 exd5 Qxd5 Nc3 Qa5','d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7','d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4','d4 d5 Bf4 Nf6 e3 c5','d4 Nf6 c4 g6 Nc3 Bg7 e4 d6','c4 e5 Nc3 Nf6','Nf3 d5 g3 Nf6'];
+function judge(h){const g=new Chess(h.before),b=best(g,2),m=g.move(h.m.san),s=-search(g,1,-1e9,1e9),loss=Math.max(0,b.s-s),line=hist.map(x=>x.m.san).join(' ')+' ';
+const hangs=g.moves({verbose:true}).filter(x=>x.to==m.to&&x.captured).some(x=>{if(x.piece!='k'&&V[x.piece]<V[m.piece])return true;g.move(x);const back=g.moves({verbose:true}).some(y=>y.to==m.to);g.undo();return !back});
+const tag=book.some(l=>(l+' ').startsWith(line))?'Book \ud83d\udcd6':loss<30&&s>-50&&m.piece!='p'&&V[m.piece]-(V[m.captured]||0)>=200&&hangs?'Brilliant !!':loss<20?'Best \u2605':loss<70?'Good \u2713':loss<150?'Inaccuracy ?!':loss<300?'Mistake ?':'Blunder ??';
+let tip=hist.length<20?'Develop your pieces, fight for the center and castle early.':'Look for checks, captures and threats before you move.';
+if(tag.startsWith('Book'))tip='That is known opening theory.';else if(tag.startsWith('Brilliant'))tip='A strong piece sacrifice!';else if(loss>=70){const r=g.game_over()?null:best(g,1).mv;tip=`Better was ${b.mv.san}.`+(r&&r.captured?` Watch out, I can play ${r.san}.`:'')}
+$('list').textContent=`${coaches[coach][0]}: ${m.san} is ${tag}. ${tip}`}
+const reply=botMove;
+botMove=function(){const h=hist[hist.length-1];if(bot!=4||!h||h.m.color!=me)return reply();const t=++token;say('Your coach is checking your move\u2026');setTimeout(()=>{if(t!=token||mode!='play')return;judge(h);reply()},60)};
+const fresh=newGame;
+newGame=function(c){$('list').textContent='';fresh(c)};
 </script></body></html>
