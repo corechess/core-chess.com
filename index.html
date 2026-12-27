@@ -1,3 +1,6 @@
+Here's everything. In GitHub, select all the text in `index.html`, paste this over it and commit.
+
+```html
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Knightfall Chess</title>
 <style>
@@ -90,4 +93,23 @@ const reply=botMove;
 botMove=function(){const h=hist[hist.length-1];if(bot!=4||!h||h.m.color!=me)return reply();const t=++token;say('Your coach is checking your move\u2026');setTimeout(()=>{if(t!=token||mode!='play')return;judge(h);reply()},60)};
 const fresh=newGame;
 newGame=function(c){$('list').textContent='';fresh(c)};
+document.head.insertAdjacentHTML('beforeend',`<style>body{background:radial-gradient(circle at 20% 0,#7c5cff55,transparent 45%),radial-gradient(circle at 90% 90%,#ff9d5c44,transparent 45%),var(--bg);min-height:100vh}
+.face{width:96px;height:96px;display:block;margin:auto}#bubble{position:relative;background:var(--bg);border:2px solid var(--acc);border-radius:24px;padding:2px 16px;margin:14px 0}
+#bubble:before{content:'';position:absolute;top:-9px;left:calc(50% - 8px);width:14px;height:14px;background:var(--bg);border:solid var(--acc);border-width:2px 0 0 2px;transform:rotate(45deg)}
+#list:not(:empty){padding-bottom:8px}#home{position:fixed;inset:0;z-index:8;overflow:auto;background:linear-gradient(160deg,#1b1340,#10231a 60%,#3a2118);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;padding:20px;text-align:center}
+#home h1{font-size:3rem;margin:0}#home button{background:#ffffff1f;color:#fff;border-color:#fff6;width:min(100%,280px)}#home .face{width:150px;height:150px}</style>`);
+const looks=[['#f1c7a3','#2b1d16','#ff6b6b','<path d="M22 50Q22 10 50 10T78 50" fill="none" stroke="#222" stroke-width="5"/><path d="M17 45h10v20H17zM73 45h10v20H73z" fill="#222"/>'],['#f3cdb0','#d8d8e0','#c59bff','<circle cx="50" cy="15" r="11" fill="#d8d8e0"/><g fill="none" stroke="#754" stroke-width="2"><circle cx="39" cy="50" r="8"/><circle cx="61" cy="50" r="8"/></g>'],['#c98e62','#222','#8fae6b','<path d="M20 34Q50 0 80 34z" fill="#3f5a2a"/><path d="M32 41l13 4M68 41l-13 4" stroke="#222" stroke-width="3"/>'],['#e8b995','#eee','#6fb7d6','<circle cx="61" cy="50" r="9" fill="none" stroke="#c90" stroke-width="3"/><path d="M37 66q13-8 26 0" stroke="#eee" stroke-width="6" fill="none"/>'],['#d9a074','#7a3b1c','#4a90a4','<path d="M15 32Q50-8 85 32z" fill="#222"/><path d="M24 40l52 14" stroke="#222" stroke-width="3"/><circle cx="61" cy="50" r="7"/>'],['#e6b98f','#333','#a8d8b9','<path d="M32 50q7 6 14 0M54 50q7 6 14 0" stroke="#e6b98f" stroke-width="9" fill="none"/><path d="M32 50q7 5 14 0M54 50q7 5 14 0" stroke="#222" stroke-width="2" fill="none"/>'],['#b9c4cf','#667','#445','<path d="M50 20V6" stroke="#ccc" stroke-width="4"/><circle cx="50" cy="7" r="5" fill="#f55"/><path d="M30 44h40v12H30z" fill="#123"/><path d="M36 50h8M56 50h8" stroke="#5ff" stroke-width="4"/>'],['#8d5a3b','#1c1210','#ff8ad0','<path d="M30 44h17v10H30zM53 44h17v10H53zM47 47h6v3h-6z" fill="#512da8"/>'],['#efc3a0','#5b3a29','#b59a7a','<path d="M28 30Q30 6 50 12T72 30z" fill="#6d5138"/><path d="M12 30h76v7H12z" fill="#4e3925"/>'],['#f2c29b','#f4b400','#ffe27a','<g fill="#e76f51" opacity=".6"><circle cx="32" cy="62" r="5"/><circle cx="68" cy="62" r="5"/></g>']];
+function face(i){const[s,h,bg,x]=looks[i];return`<svg class="face" viewBox="0 0 100 100" role="img" aria-label="${coaches[i][0]}"><circle cx="50" cy="50" r="50" fill="${bg}"/><circle cx="50" cy="${i==7?42:46}" r="${i==7?38:31}" fill="${h}"/><ellipse cx="50" cy="55" rx="26" ry="30" fill="${s}"/><circle cx="39" cy="50" r="3"/><circle cx="61" cy="50" r="3"/><path d="M38 68q12 11 24 0" stroke="#522" stroke-width="3" fill="none"/>${x}</svg>`}
+const aside=document.querySelector('aside');
+$('ctl').insertAdjacentHTML('afterend','<div id="portrait"></div><div id="bubble"></div>');$('bubble').append($('msg'),$('list'));
+document.body.insertAdjacentHTML('beforeend','<div id="home"></div>');
+function goHome(){$('home').style.display='flex'}
+function portrait(){$('portrait').innerHTML=face(coach)+`<center><b>${coaches[coach][0]}</b></center>`;$('home').innerHTML=`<h1>\u265e Knightfall Chess</h1><p>Pull up a chair. Your coach is waiting.</p>${face(coach)}`;
+[['Play your coach',()=>{bot=4;show('play')}],['Play a bot',()=>{if(bot==4)bot=1;show('play')}],['Solve puzzles',()=>show('puz')],['Review my game',()=>show('rev')],['Change coach',()=>pickCoach()]].forEach(([t,f],i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{if(i<4)$('home').style.display='none';f()};$('home').appendChild(b)})}
+const oldShow=show;show=function(m){oldShow(m);portrait()};
+const oldPick=pickCoach;pickCoach=function(){oldPick();document.body.lastChild.querySelectorAll('button').forEach((b,i)=>{b.style.borderRadius='24px';b.insertAdjacentHTML('afterbegin',face(i))})};
+aside.addEventListener('change',portrait);
+$('tPlay').insertAdjacentHTML('beforebegin','<button id="tHome">Home</button>');$('tHome').onclick=goHome;
+portrait();
 </script></body></html>
+```
