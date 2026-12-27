@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CORE CHESS — Play. Analyze. Master.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0e1014;
+      --surface: #161920;
+      --surface-hover: #1e222b;
+      --border: #262b36;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.35);
+      --green: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    /* 3D Perspective Chessboard Background */
+    .board-bg {
+      position: fixed;
+      inset: 0;
+      perspective: 700px;
+      overflow: hidden;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .board-grid {
+      position: absolute;
+      width: 180vw;
+      height: 180vh;
+      left: -40vw;
+      top: 15%;
+      background-image:
+        linear-gradient(45deg, rgba(255, 255, 255, 0.03) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255, 255, 255, 0.03) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.03) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.03) 75%);
+      background-size: 96px 96px;
+      background-position: 0 0, 0 48px, 48px -48px, -48px 0;
+      transform: rotateX(62deg);
+      transform-origin: center top;
+      animation: drift 18s linear infinite;
+      mask-image: radial-gradient(ellipse at center top, rgba(0, 0, 0, 0.9) 10%, transparent 72%);
+      -webkit-mask-image: radial-gradient(ellipse at center top, rgba(0, 0, 0, 0.9) 10%, transparent 72%);
+    }
+
+    @keyframes drift {
+      from { background-position: 0 0, 0 48px, 48px -48px, -48px 0; }
+      to { background-position: 0 96px, 0 144px, 48px 48px, -48px 96px; }
+    }
+
+    .glow-orb {
+      position: fixed;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.14) 0%, transparent 70%);
+      top: 10%;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Main Container */
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 560px;
+      padding: 2rem;
+      text-align: center;
+      animation: fadeUp 0.7s ease-out both;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Minimal Geometric King Logo */
+    .logo-wrap {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 1.25rem;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #1b202b, #111318);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5), 0 0 28px var(--accent-glow);
+    }
+
+    .logo-wrap svg {
+      width: 38px;
+      height: 38px;
+      stroke: var(--text);
+      fill: none;
+    }
+
+    h1 {
+      font-size: clamp(2.6rem, 7vw, 3.6rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      line-height: 1.05;
+      margin-bottom: 0.6rem;
+      background: linear-gradient(180deg, #ffffff 0%, #b8c2d1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .tagline {
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 2.5rem;
+    }
+
+    /* Action Buttons */
+    .menu {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 1rem 1.25rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: #3a4252;
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 8px 24px var(--accent-glow);
+    }
+
+    .btn-primary:hover {
+      background: #2563eb;
+      border-color: #2563eb;
+    }
+
+    .btn-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.25rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .badge-soon {
+      background: rgba(156, 163, 175, 0.14);
+      color: var(--muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      z-index: 10;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      text-align: left;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      animation: fadeUp 0.25s ease-out both;
+    }
+
+    .modal h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+
+    .modal p {
+      font-size: 0.94rem;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-close {
+      width: 100%;
+      padding: 0.75rem;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      background: #2563eb;
+    }
+
+    .footer {
+      margin-top: 2rem;
+      font-size: 0.78rem;
+      color: #6b7280;
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+  <div class="board-bg">
+    <div class="board-grid"></div>
+  </div>
+  <div class="glow-orb"></div>
+
+  <main class="container">
+    <div class="logo-wrap" aria-hidden="true">
+      <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2v4" />
+        <path d="M10 4h4" />
+        <path d="M7 10c0-2.5 2-4 5-4s5 1.5 5 4c0 2.2-1.5 3.8-2 6H9c-.5-2.2-2-3.8-2-6z" />
+        <path d="M6 20h12" />
+        <path d="M8 16h8l1 4H7l1-4z" />
+      </svg>
+    </div>
+
+    <h1>CORE CHESS</h1>
+    <p class="tagline">Play. Analyze. Master.</p>
+
+    <div class="menu">
+      <button class="btn btn-primary" onclick="openModal('Play Bots', 'Next up in Step 2: challenge bots across multiple Elo tiers with full legal move validation, castling, en passant, and promotion.')">
+        <span class="btn-left">
+          <span>⚔️</span>
+          <span>Play Bots</span>
+        </span>
+        <span class="badge">Step 2</span>
+      </button>
+
+      <button class="btn" onclick="openModal('Game Review', 'Coming soon: step through every move with eval bar swings, blunders, mistakes, inaccuracies, and best-move arrows.')">
+        <span class="btn-left">
+          <span>📊</span>
+          <span>Game Review</span>
+        </span>
+        <span class="badge badge-soon">Planned</span>
+      </button>
+
+      <button class="btn" onclick="openModal('Coach Mode', 'Coming soon: get real-time hints, threat alerts, and plain-English explanations right after each move.')">
+        <span class="btn-left">
+          <span>🧠</span>
+          <span>Coach Mode</span>
+        </span>
+        <span class="badge badge-soon">Planned</span>
+      </button>
+    </div>
+
+    <div class="footer">CORE CHESS &bull; Built step by step</div>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop" onclick="closeModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h2 id="modalTitle">Mode Preview</h2>
+      <p id="modalDesc"></p>
+      <button class="modal-close" onclick="closeModal()">Got it</button>
+    </div>
+  </div>
+
+  <script>
+    const backdrop = document.getElementById('modalBackdrop');
+    const titleEl = document.getElementById('modalTitle');
+    const descEl = document.getElementById('modalDesc');
+
+    function openModal(title, description) {
+      titleEl.textContent = title;
+      descEl.textContent = description;
+      backdrop.classList.add('open');
+    }
+
+    function closeModal() {
+      backdrop.classList.remove('open');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+  </script>
+</body>
+</html>
