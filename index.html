@@ -1,62 +1,503 @@
-{
-  "rules": {
-    "users": {
-      "$u": {
-        ".read": "auth != null",
-        ".write": "auth.uid === $u"
-      }
-    },
-    "names": {
-      "$n": {
-        ".read": "auth != null",
-        ".write": "auth != null && !data.exists() && newData.val() === auth.uid"
-      }
-    },
-    "status": {
-      "$u": {
-        ".read": "auth != null",
-        ".write": "auth.uid === $u"
-      }
-    },
-    "requests": {
-      "$u": {
-        ".read": "auth.uid === $u",
-        "$from": {
-          ".write": "auth.uid === $u || auth.uid === $from"
-        }
-      }
-    },
-    "friends": {
-      "$u": {
-        ".read": "auth.uid === $u",
-        "$f": {
-          ".write": "auth.uid === $u || (auth.uid === $f && root.child('requests/' + auth.uid + '/' + $u).exists())"
-        }
-      }
-    },
-    "games": {
-      "$g": {
-        ".read": "data.child('w').val() === auth.uid || data.child('b').val() === auth.uid",
-        ".write": "data.child('w').val() === auth.uid || data.child('b').val() === auth.uid || (!data.exists() && newData.child('b').val() === auth.uid)"
-      }
-    },
-    "queue": {
-      "$t": {
-        ".read": "auth != null",
-        ".write": "auth != null"
-      }
-    },
-    "starts": {
-      "$u": {
-        ".read": "auth.uid === $u",
-        ".write": "auth != null"
-      }
-    },
-    "invites": {
-      "$u": {
-        ".read": "auth.uid === $u",
-        ".write": "auth != null"
-      }
+Sure, I'll grab the latest version and paste it here.
+
+Here it is. Copy the first block into `index.html`:
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CORE CHESS</title>
+<style>
+:root{--bg:#e9eef2;--panel:#fff;--ink:#14213d;--lite:#d6e2ea;--dark:#4a7090;--hi:#f2b705;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1b2d;--panel:#192a44;--ink:#e8eef5;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Verdana,sans-serif}
+header,main{max-width:940px;margin:auto;padding:12px}
+h1{font:700 32px Georgia,serif;margin:0 0 8px}
+nav,.row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+button,select,textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--dark);border-radius:4px;padding:6px 10px}
+button{cursor:pointer}button.on{background:var(--hi);color:#14213d}
+main{display:flex;flex-wrap:wrap;gap:20px}
+#board{display:grid;grid-template-columns:repeat(8,1fr);width:min(94vw,520px);aspect-ratio:1;align-self:start}
+.sq{border:0;border-radius:0;padding:0;background:var(--lite);color:#000;font-size:min(9vw,48px);line-height:1;aspect-ratio:1;min-width:0}
+.sq.d{background:var(--dark)}.sq.w{color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}
+.sq.sel,.sq.last{box-shadow:inset 0 0 0 4px var(--hi)}
+.sq.to{background-image:radial-gradient(var(--hi) 22%,transparent 24%)}
+aside{flex:1;min-width:260px}
+textarea{width:100%;box-sizing:border-box;height:70px}
+#out{white-space:pre-wrap;max-height:240px;overflow:auto}
+.clock{font:700 24px Georgia,serif}
+body{display:flex;min-height:100vh}
+#side{width:200px;flex:none;background:#0b1526;color:#fff;padding:14px;box-sizing:border-box}
+#side h1{color:var(--hi);font-size:26px}
+#side nav{flex-direction:column}
+#side button{background:none;border:0;color:#fff;text-align:left;padding:10px;font-weight:bold}
+#side button:hover{background:#ffffff1a}#side button.on{background:var(--hi);color:#14213d}
+#content{flex:1;min-width:0}
+[hidden]{display:none!important}
+.page{max-width:900px;margin:auto;padding:24px}
+input{font:inherit;padding:8px;border-radius:4px;border:1px solid var(--dark);background:var(--panel);color:var(--ink)}
+@media(max-width:700px){body{display:block}#side{width:100%}#side nav{flex-direction:row}}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.card{background:var(--panel);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.card .big{background:var(--hi);color:#14213d;font-weight:bold;padding:14px;border:0}
+.mini{display:grid;grid-template-columns:repeat(8,1fr)}
+.mini span{aspect-ratio:1;background:var(--lite);color:#000;text-align:center;font-size:22px;line-height:1.2;overflow:hidden}
+.mini span.d{background:var(--dark)}.mini span.w{color:#fff;text-shadow:0 0 3px #000}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+</style>
+</head>
+<body>
+<aside id="side">
+<h1>♞ CORE CHESS</h1>
+<nav id="pages"><button data-p="home">Home</button><button data-p="friends">Friends</button><button data-p="account">Account</button></nav>
+<nav id="nav"></nav>
+</aside>
+<div id="content">
+<section class="page" id="home">
+  <div class="top"><div><h2 id="welcome">Your move.</h2><p id="stats">Log in to save your record and add friends.</p></div><b id="streak"></b></div>
+  <div id="invite"></div>
+  <div class="dash">
+    <div class="card"><h3>Play online</h3>
+      <div class="row"><button data-tc="600" class="on">10 min</button><button data-tc="300">5 min</button><button data-tc="180">3 min</button></div>
+      <button class="big" id="start">Start game</button><p id="seekmsg" role="status"></p>
+      <button data-go="coach">Play coach</button><button id="pf">Play a friend</button><button data-go="two">Pass and play</button></div>
+    <div class="card"><div class="mini" id="m1"></div><b id="solved"></b><button data-go="puzzle">Solve puzzles</button><button data-go="rush">Puzzle rush</button></div>
+    <div class="card"><div class="mini" id="m2"></div><b>Lessons</b><button data-go="lesson">Next lesson</button></div>
+    <div class="card"><div class="mini" id="m3"></div><b>Stockfish, 100 to 3200</b><button data-go="bot">Play bots</button></div>
+  </div>
+</section>
+<section class="page" id="friends" hidden>
+  <h2>Friends</h2>
+  <div class="row"><input id="fname" placeholder="Friend's username"><button id="add">Send request</button></div>
+  <p id="fmsg" role="status">Log in on the Account page first.</p>
+  <div id="requests"></div>
+  <div id="list"></div>
+</section>
+<section class="page" id="account" hidden>
+  <h2>Account</h2>
+  <div id="out-box">
+    <div class="row"><input id="user" placeholder="Username (sign up only)"><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password (6+ characters)"></div>
+    <div class="row"><button id="signup">Sign up</button><button id="login">Log in</button></div>
+  </div>
+  <button id="logout" hidden>Log out</button>
+  <p id="amsg" role="status"></p>
+</section>
+<main id="play" hidden>
+<div id="board"></div>
+<aside>
+  <div class="row">
+    <label>Bot Elo <output id="elo">800</output> <input id="level" type="range" min="100" max="3200" step="100" value="800" oninput="elo.value=this.value"></label>
+    <select id="time" aria-label="Time control"><option value="0">No clock</option><option value="60">Bullet 1 min</option><option value="180">Blitz 3 min</option><option value="300">Blitz 5 min</option><option value="600">Rapid 10 min</option></select>
+    <select id="variant" aria-label="Variant"><option value="std">Standard</option><option value="koth">King of the Hill</option><option value="3check">3-Check</option></select>
+  </div>
+  <div class="row"><button id="new">New game</button><button id="undo">Undo</button><button id="flip">Flip board</button><button id="hint">Hint</button><button id="resign">Resign online game</button><button id="theme">Change colors</button></div>
+  <div class="clock" id="clock"></div>
+  <p id="status" role="status"></p>
+  <div class="row" id="tools"><button id="review">Review game</button><button id="load">Load FEN or PGN</button><button id="export">Export</button></div>
+  <textarea id="io" aria-label="FEN or PGN" placeholder="Paste a FEN or PGN here"></textarea>
+  <div id="out"></div>
+</aside>
+</main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const G={p:'♟',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'};
+const PUZZLES=[
+ '6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1',
+ 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4',
+ 'rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2',
+ '6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1',
+ '7k/8/6K1/8/8/8/8/1Q6 w - - 0 1'];
+const MODES={online:'Play online',bot:'Play bots',coach:'Play coach',lesson:'Lessons',two:'Pass and play',analysis:'Analysis',puzzle:'Puzzles',rush:'Puzzle rush',vision:'Vision trainer'};
+let game=new Chess(),start=game.fen(),mode='bot',sel=null,flip=false,over='',checks={w:0,b:0},clocks={w:0,b:0},last=Date.now(),pz=0,score=0,strikes=0,rushEnd=0,target='',timer;
+
+const SF='https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js';
+let sf=null,engineDown=false,jobs=Promise.resolve(),onLine=()=>{},lesson=0;
+function think(fen,skill,go){
+  return new Promise((done,fail)=>{
+    if(!sf){
+      sf=new Worker(URL.createObjectURL(new Blob([`importScripts('${SF}')`],{type:'text/javascript'})));
+      sf.onmessage=e=>onLine(String(e.data));
     }
+    sf.onerror=e=>{e.preventDefault();fail(new Error(e.message))};
+    let score=0;
+    onLine=l=>{
+      const m=l.match(/score (cp|mate) (-?\d+)/);
+      if(m)score=m[1]==='cp'?+m[2]:(Math.sign(m[2])||-1)*10000;
+      if(l.startsWith('bestmove'))done({move:l.split(' ')[1],score});
+    };
+    sf.postMessage('setoption name Skill Level value '+skill);
+    sf.postMessage('position fen '+fen);sf.postMessage('go '+go);
+  });
+}
+function ask(fen,skill,go){
+  return jobs=jobs.then(()=>engineDown?Promise.reject():think(fen,skill,go)).catch(e=>{
+    engineDown=true;console.warn('Stockfish failed',e);
+    $('out').textContent='Stockfish could not load here, so bot moves and advice are random.';
+    const a=new Chess(fen).moves({verbose:true}),m=a[Math.random()*a.length|0];
+    return{move:m?m.from+m.to+(m.promotion||''):'(none)',score:0};
+  });
+}
+const uci=m=>({from:m.slice(0,2),to:m.slice(2,4),promotion:m[4]||'q'});
+const san=(fen,m)=>{const x=new Chess(fen).move(uci(m));return x?x.san:'none'};
+const vsBot=()=>mode==='bot'||mode==='coach';
+async function botMove(){
+  const g=game,fen=g.fen(),e=+$('level').value;let mv;
+  if(Math.random()<(1400-e)/1500){const a=g.moves();mv=a[Math.random()*a.length|0]}
+  else{
+    const skill=Math.max(0,Math.min(20,Math.round((e-1000)/110)));
+    mv=uci((await ask(fen,skill,e<1400?'depth 1':e<2000?'depth 5':e<2600?'depth 10':'movetime 2000')).move);
+  }
+  if(g===game&&g.fen()===fen&&vsBot())play(mv);
+}
+async function coach(before,after,move){
+  $('out').textContent='Coach is thinking…';
+  const a=await ask(before,20,'depth 10'),b=await ask(after,20,'depth 10'),loss=a.score+b.score;
+  $('out').textContent=move+': '+(loss<50?'Good move.':(loss<200?'There was better. ':'That was a blunder. ')+'Try to see why '+san(before,a.move)+' is stronger.');
+}
+const LESSONS=[
+ ['Capture the free queen','4k3/8/8/3q4/8/8/8/3RK3 w - - 0 1','d1d5'],
+ ['Fork the king and rook with your knight','r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1','d5c7'],
+ ['Promote your pawn','8/P6k/8/8/8/8/8/4K3 w - - 0 1','a7a8'],
+ ['Checkmate on the back rank',PUZZLES[0],'a1a8']];
+function loadLesson(){game=new Chess(LESSONS[lesson%LESSONS.length][1]);flip=false;over='';sel=null;draw()}
+const store=(k,v)=>{try{if(v!==undefined)localStorage.setItem(k,v);return localStorage.getItem(k)}catch(e){return null}};
+function result(){
+  const side=game.turn()==='w'?'Black':'White',prev=game.turn()==='w'?'b':'w';
+  if(game.in_checkmate())return side+' wins by checkmate';
+  const h=game.history({verbose:true}).pop();
+  if($('variant').value==='koth'&&h&&h.piece==='k'&&/^[de][45]$/.test(h.to))return side+' wins the hill';
+  if($('variant').value==='3check'&&checks[prev]>=3)return side+' wins with three checks';
+  return game.game_over()?'Draw':'';
+}
+function draw(){
+  const b=$('board'),h=game.history({verbose:true}).pop();
+  const targets=sel?game.moves({square:sel,verbose:true}).map(m=>m.to):[];
+  b.innerHTML='';
+  for(let i=0;i<64;i++){
+    const n=flip?63-i:i,r=n>>3,f=n%8,name='abcdefgh'[f]+(8-r),p=game.get(name);
+    const e=document.createElement('button');
+    e.className='sq'+((r+f)%2?' d':'')+(p&&p.color==='w'?' w':'')+(sel===name?' sel':'')+(h&&(h.from===name||h.to===name)?' last':'')+(targets.includes(name)?' to':'');
+    e.textContent=p?G[p.type]+'\uFE0E':'';
+    e.setAttribute('aria-label',name+(p?' '+p.color+p.type:''));
+    e.onclick=()=>click(name);
+    b.appendChild(e);
+  }
+  const turn=game.turn()==='w'?'White':'Black';
+  let t=over||turn+' to move'+(game.in_check()?', check':'');
+  if($('variant').value==='3check'&&mode!=='puzzle')t+=`. Checks: White ${checks.w}, Black ${checks.b}`;
+  if(mode==='puzzle')t=`Mate in 1. ${turn} to move. Solved: ${score}`;
+  if(mode==='rush')t=rushEnd?`Solved: ${score}. Strikes: ${strikes}/3`:`Rush over. You solved ${score}.`;
+  if(mode==='vision')t=`Click ${target}. Score: ${score}`;
+  if(mode==='lesson')t=LESSONS[lesson%LESSONS.length][0];
+  $('status').textContent=t;
+  if(mode==='analysis'&&!over){
+    const fen=game.fen();
+    ask(fen,20,'depth 12').then(r=>{if(fen===game.fen()&&mode==='analysis')$('out').textContent=`Eval ${(r.score*(game.turn()==='w'?1:-1)/100).toFixed(2)}, best ${san(fen,r.move)}`});
   }
 }
+function play(m){
+  tick();
+  if(over)return;
+  const before=game.fen(),mv=game.move(m);
+  if(!mv)return;
+  if(game.in_check())checks[mv.color]++;
+  over=result();sel=null;draw();
+  if(mode==='coach'&&mv.color==='w')coach(before,game.fen(),mv.san);
+  if(vsBot()&&!over&&game.turn()==='b')setTimeout(botMove,250);
+  if(window.sendMove)sendMove();
+}
+function click(sq){
+  if(mode==='vision'){score+=sq===target?1:-1;newTarget();return draw()}
+  if(over||(vsBot()&&game.turn()==='b')||(mode==='online'&&game.turn()!==window.myColor)||(mode==='rush'&&!rushEnd))return;
+  const p=game.get(sq);
+  if(p&&p.color===game.turn()){sel=sq;return draw()}
+  if(!sel)return;
+  const m={from:sel,to:sq,promotion:'q'};
+  if(mode==='lesson'){
+    const ok=sel+sq===LESSONS[lesson%LESSONS.length][2];sel=null;
+    $('out').textContent=ok?'Correct! Next lesson.':'Not quite. Try again.';
+    if(ok){lesson++;loadLesson()}else draw();
+    return;
+  }
+  if(mode==='puzzle'||mode==='rush'){
+    if(!game.move(m))return;
+    const ok=game.in_checkmate();
+    if(ok)score++;else{game.undo();if(mode==='rush'&&++strikes>=3)rushEnd=0}
+    sel=null;
+    $('out').textContent=ok?'Correct!':'Not mate. Try again.';
+    if(ok){store('solved',+store('solved')+1);pz++;loadPuzzle()}else draw();
+    return;
+  }
+  play(m);
+  if(mode==='two'&&game.turn()!==(flip?'b':'w')){flip=!flip;draw()}
+}
+function loadPuzzle(){
+  game=new Chess(PUZZLES[pz%PUZZLES.length]);flip=game.turn()==='b';over='';sel=null;draw();
+}
+function newTarget(){target='abcdefgh'[Math.random()*8|0]+(1+(Math.random()*8|0))}
+function reset(){
+  game=new Chess();start=game.fen();sel=null;over='';flip=false;score=strikes=0;checks={w:0,b:0};
+  const t=+$('time').value;clocks={w:t,b:t};last=Date.now();rushEnd=0;
+  $('out').textContent='';
+  if(window.leave)leave();
+  if(mode==='lesson')return loadLesson();
+  if(mode==='puzzle'){pz=0;return loadPuzzle()}
+  if(mode==='rush'){pz=Math.random()*5|0;rushEnd=Date.now()+180000;return loadPuzzle()}
+  if(mode==='vision')newTarget();
+  draw();
+}
+function tick(){
+  const now=Date.now(),dt=(now-last)/1000;last=now;
+  const timed=+$('time').value&&(vsBot()||mode==='two'||mode==='online');
+  if(timed&&!over&&game.history().length){
+    const c=game.turn();clocks[c]=Math.max(0,clocks[c]-dt);
+    if(!clocks[c]){over=(c==='w'?'Black':'White')+' wins on time';draw();if(window.sendMove)sendMove()}
+  }
+  const f=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+  if(mode==='rush'&&rushEnd){
+    const left=(rushEnd-now)/1000;
+    if(left<=0){rushEnd=0;draw()}
+    $('clock').textContent=f(Math.max(0,left));
+  }else $('clock').textContent=timed?`White ${f(clocks.w)}  Black ${f(clocks.b)}`:'';
+}
+async function review(){
+  const moves=game.history();
+  if(!moves.length)return $('out').textContent='Play some moves first, then review.';
+  if(mode==='online'&&!over)return $('out').textContent='Finish the game first.';
+  const g=new Chess(start),lines=[],acc={w:[],b:[]};
+  let a=await ask(g.fen(),20,'depth 10');
+  for(const [i,move] of moves.entries()){
+    $('out').textContent=`Reviewing move ${i+1} of ${moves.length}…`;
+    const fen=g.fen(),c=g.turn();g.move(move);
+    const b=await ask(g.fen(),20,'depth 10'),loss=Math.max(0,a.score+b.score);
+    acc[c].push(100*Math.exp(-loss/250));
+    const label=loss<20?'Best':loss<60?'Good':loss<120?'Inaccuracy':loss<300?'Mistake':'Blunder';
+    lines.push(`${i+1}. ${c==='w'?'White':'Black'} ${move}: ${label}`+(loss>=60?` (better: ${san(fen,a.move)})`:''));
+    a=b;
+  }
+  if(engineDown)return $('out').textContent='Review needs Stockfish, which could not load here.';
+  const avg=x=>x.length?(x.reduce((p,q)=>p+q)/x.length).toFixed(1)+'%':'n/a';
+  $('out').textContent=`Accuracy: White ${avg(acc.w)}, Black ${avg(acc.b)}\n\n`+lines.join('\n');
+}
+for(const k in MODES){
+  const e=document.createElement('button');e.textContent=MODES[k];e.dataset.m=k;
+  e.onclick=()=>{mode=k;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.m===k));reset()};
+  $('nav').appendChild(e);
+}
+$('new').onclick=reset;
+$('variant').onchange=$('time').onchange=reset;
+$('flip').onclick=()=>{flip=!flip;draw()};
+$('undo').onclick=()=>{
+  if(!['bot','coach','two','analysis'].includes(mode))return;
+  game.undo();if(mode==='bot'&&game.turn()==='b')game.undo();
+  checks={w:0,b:0};const g=new Chess(start);
+  game.history().forEach(m=>{const x=g.move(m);if(g.in_check())checks[x.color]++});
+  over='';sel=null;draw();
+};
+$('hint').onclick=async()=>{if(over||mode==='vision'||mode==='online')return;const f=game.fen(),r=await ask(f,20,'depth 12');if(f===game.fen())$('out').textContent='Try '+san(f,r.move)};
+$('review').onclick=review;
+$('export').onclick=()=>{$('io').value=game.fen()+'\n\n'+game.pgn();$('io').select()};
+$('load').onclick=()=>{
+  const t=$('io').value.trim(),g=new Chess();
+  if(!t||!(g.load(t)||g.load_pgn(t))){$('out').textContent='That is not a valid FEN or PGN. Paste one of them, not both.';return}
+  document.querySelector('[data-m=analysis]').click();
+  game=g;start=g.header().FEN||(g.history().length?new Chess().fen():g.fen());
+  over=result();draw();
+};
+let theme=0;
+$('theme').onclick=()=>{
+  const c=[['#d6e2ea','#4a7090'],['#eeeed2','#769656'],['#f0d9b5','#b58863'],['#e8dcf2','#7d5ba6']][++theme%4];
+  document.documentElement.style.setProperty('--lite',c[0]);
+  document.documentElement.style.setProperty('--dark',c[1]);
+};
+timer=setInterval(tick,200);
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-app-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-auth-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-database-compat.min.js"></script>
+<script>
+// PASTE YOUR FIREBASE CONFIG HERE
+const CONFIG={apiKey:"",authDomain:"",databaseURL:"",projectId:"",appId:""};
+
+function show(p){
+  for(const id of ['home','friends','account','play'])$(id).hidden=id!==p;
+  document.querySelectorAll('#side button').forEach(b=>b.classList.toggle('on',p==='play'?b.dataset.m===mode:b.dataset.p===p));
+}
+$('pages').onclick=e=>{if(e.target.dataset.p)show(e.target.dataset.p)};
+$('nav').addEventListener('click',e=>{if(e.target.dataset.m)show('play')});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>document.querySelector(`[data-m="${b.dataset.go}"]`).click());
+show('home');
+
+let tc=600;
+document.querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>{tc=+b.dataset.tc;document.querySelectorAll('[data-tc]').forEach(x=>x.classList.toggle('on',x===b))});
+const needLogin=()=>{show('account')};
+$('start').onclick=()=>window.seek?seek(tc):needLogin();
+$('pf').onclick=()=>show('friends');
+$('resign').onclick=()=>window.resign&&resign();
+function mini(id,fen){
+  const g=new Chess(fen);$(id).innerHTML='';
+  g.board().flat().forEach((p,i)=>{const e=document.createElement('span');e.className=((i%8+(i>>3))%2?'d ':'')+(p&&p.color==='w'?'w':'');e.textContent=p?G[p.type]+'\uFE0E':'';$(id).appendChild(e)});
+}
+mini('m1',PUZZLES[1]);mini('m2',LESSONS[1][1]);mini('m3',new Chess().fen());
+function homeStats(){
+  const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),last=+store('day'),n=last===day?+store('days'):last===day-1?+store('days')+1:1;
+  store('day',day);store('days',n);
+  $('streak').textContent='🔥 '+n+(n===1?' day':' days');$('solved').textContent='Puzzles solved: '+(+store('solved'));
+}
+homeStats();$('pages').addEventListener('click',homeStats);
+
+let me=null,myName='',watching=[];
+function watch(ref,fn){ref.on('value',fn,e=>$('fmsg').textContent=e.message);watching.push(ref)}
+
+if(!CONFIG.apiKey){
+  $('amsg').textContent='Accounts are not set up yet. Paste your Firebase config into the code.';
+  $('signup').disabled=$('login').disabled=$('add').disabled=true;
+}else{
+  firebase.initializeApp(CONFIG);
+  const auth=firebase.auth(),db=firebase.database(),R=p=>db.ref(p);
+  const fail=id=>e=>$(id).textContent=e.message;
+  let signingUp=false;
+
+  $('signup').onclick=async()=>{
+    const name=$('user').value.trim().toLowerCase();
+    if(!/^[a-z0-9_]{3,16}$/.test(name))return $('amsg').textContent='Username needs 3 to 16 letters, numbers or _.';
+    try{
+      signingUp=true;
+      const {user}=await auth.createUserWithEmailAndPassword($('email').value,$('pass').value);
+      try{await R('names/'+name).set(user.uid)}
+      catch(e){await user.delete();throw Error('That username is taken.')}
+      await R('users/'+user.uid).set({name});
+      signingUp=false;start_(user);
+    }catch(e){signingUp=false;fail('amsg')(e)}
+  };
+  $('login').onclick=()=>auth.signInWithEmailAndPassword($('email').value,$('pass').value).catch(fail('amsg'));
+  $('logout').onclick=async()=>{await R('status/'+me).set(false);auth.signOut()};
+  auth.onAuthStateChanged(u=>{if(!signingUp)start_(u)});
+
+  function start_(u){
+    watching.forEach(r=>r.off());watching=[];
+    me=u&&u.uid;myName='';
+    $('out-box').hidden=!!u;$('logout').hidden=!u;
+    $('list').textContent=$('requests').textContent='';
+    if(!u){
+      $('welcome').textContent='Your move.';$('stats').textContent='Log in to save your record and add friends.';
+      $('amsg').textContent='';$('fmsg').textContent='Log in on the Account page first.';return;
+    }
+    $('fmsg').textContent='';
+    inbox();
+    watch(R('users/'+me),s=>{
+      const d=s.val()||{},t=d.stats||{};myName=d.name||'';
+      $('welcome').textContent='Welcome, '+myName;
+      $('amsg').textContent='Logged in as '+myName;
+      $('stats').textContent=`Bot games: ${t.wins||0} wins, ${t.losses||0} losses, ${t.draws||0} draws`;
+    });
+    watch(R('.info/connected'),s=>{
+      if(!s.val())return;
+      const st=R('status/'+me);
+      st.onDisconnect().set(false).then(()=>st.set(true));
+    });
+    watch(R('requests/'+me),s=>{
+      $('requests').textContent='';
+      for(const [id,name] of Object.entries(s.val()||{})){
+        const b=document.createElement('button');b.textContent='Accept '+name;
+        b.onclick=()=>R().update({[`friends/${me}/${id}`]:true,[`friends/${id}/${me}`]:true,[`requests/${me}/${id}`]:null}).catch(fail('fmsg'));
+        $('requests').appendChild(b);
+      }
+    });
+    watch(R('friends/'+me),s=>{
+      $('list').textContent='';
+      for(const id of Object.keys(s.val()||{})){
+        const row=document.createElement('p');$('list').appendChild(row);
+        let name='',on=false;
+        const paint=()=>{
+          row.textContent=(on?'🟢 ':'⚪ ')+name+(on?' is online ':' is offline ');
+          if(!on)return;
+          const b=document.createElement('button');b.textContent='Challenge';
+          b.onclick=()=>R('invites/'+id).set({from:me,name:myName,tc}).then(()=>$('fmsg').textContent='Challenge sent.').catch(fail('fmsg'));
+          row.appendChild(b);
+        };
+        R('users/'+id+'/name').once('value').then(x=>{name=x.val();paint()});
+        watch(R('status/'+id),x=>{on=x.val()===true;paint()});
+      }
+    });
+  }
+  let gref=null;
+  window.leave=()=>{if(gref)gref.off();gref=null;window.myColor=null};
+  window.sendMove=()=>{if(mode==='online'&&gref)gref.update({pgn:game.pgn(),wt:clocks.w,bt:clocks.b,result:over||null}).catch(fail('out'))};
+  window.resign=()=>{if(gref&&!over)gref.update({result:(myColor==='w'?'Black':'White')+' wins by resignation'})};
+  async function create(opp,t){
+    const id=R('games').push().key;
+    await R('games/'+id).set({w:opp,b:me,tc:t,pgn:'',wt:t,bt:t});
+    await R().update({['starts/'+opp]:id,['starts/'+me]:id});
+  }
+  window.seek=async t=>{
+    if(!me)return needLogin();
+    const q=R('queue/'+t);let other=null;
+    try{
+      await q.transaction(cur=>{other=cur&&cur!==me?cur:null;return other?null:me});
+      if(other)await create(other,t);
+      else{q.onDisconnect().remove();$('seekmsg').textContent='Waiting for an opponent…'}
+    }catch(e){fail('seekmsg')(e)}
+  };
+  function join(id){
+    document.querySelector('[data-m=online]').click();
+    $('seekmsg').textContent='';$('variant').value='std';
+    gref=R('games/'+id);
+    watch(gref,s=>{
+      const d=s.val();if(!d||mode!=='online')return;
+      window.myColor=d.w===me?'w':'b';flip=myColor==='b';$('time').value=d.tc;
+      game=new Chess();if(d.pgn)game.load_pgn(d.pgn);
+      start=new Chess().fen();clocks={w:d.wt,b:d.bt};last=Date.now();sel=null;over=d.result||result();draw();
+    });
+  }
+  function inbox(){
+    watch(R('starts/'+me),s=>{if(s.val()){join(s.val());s.ref.remove()}});
+    watch(R('invites/'+me),s=>{
+      const d=s.val();$('invite').textContent='';if(!d)return;
+      const b=document.createElement('button');b.textContent='Accept challenge from '+d.name;
+      b.onclick=()=>{s.ref.remove();create(d.from,d.tc).catch(fail('seekmsg'))};
+      $('invite').appendChild(b);
+    });
+  }
+  $('add').onclick=async()=>{
+    if(!me)return;
+    try{
+      const name=$('fname').value.trim().toLowerCase();
+      if(!/^[a-z0-9_]{3,16}$/.test(name))throw Error('Enter a valid username.');
+      const id=(await R('names/'+name).once('value')).val();
+      if(!id||id===me)throw Error('No other player has that username.');
+      await R(`requests/${id}/${me}`).set(myName);
+      $('fmsg').textContent='Request sent.';
+    }catch(e){fail('fmsg')(e)}
+  };
+  setInterval(()=>{
+    if(!me||mode!=='bot'||!over||game.counted)return;
+    game.counted=true;
+    const k=over.startsWith('White')?'wins':over.startsWith('Black')?'losses':'draws';
+    R(`users/${me}/stats/${k}`).set(firebase.database.ServerValue.increment(1));
+  },500);
+}
+</script>
+</body>
+</html>
+```
+
+And this goes in the Firebase **Rules** tab:
+
+```json
+{"rules":{
+ "users":{"$u":{".read":"auth != null",".write":"auth.uid === $u"}},
+ "names":{"$n":{".read":"auth != null",".write":"auth != null && !data.exists() && newData.val() === auth.uid"}},
+ "status":{"$u":{".read":"auth != null",".write":"auth.uid === $u"}},
+ "requests":{"$u":{".read":"auth.uid === $u","$from":{".write":"auth.uid === $u || auth.uid === $from"}}},
+ "friends":{"$u":{".read":"auth.uid === $u","$f":{".write":"auth.uid === $u || (auth.uid === $f && root.child('requests/' + auth.uid + '/' + $u).exists())"}}},
+ "games":{"$g":{".read":"data.child('w').val() === auth.uid || data.child('b').val() === auth.uid",".write":"data.child('w').val() === auth.uid || data.child('b').val() === auth.uid || (!data.exists() && newData.child('b').val() === auth.uid)"}},
+ "queue":{"$t":{".read":"auth != null",".write":"auth != null"}},
+ "starts":{"$u":{".read":"auth.uid === $u",".write":"auth != null"}},
+ "invites":{"$u":{".read":"auth.uid === $u",".write":"auth != null"}}
+}}
+```
