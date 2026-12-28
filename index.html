@@ -1,6 +1,4 @@
-Sure, I'll grab the latest version and paste it here.
-
-Here it is. Copy the first block into `index.html`:
+Here's the whole `index.html`. Use the **copy button** on the block, delete everything in your GitHub file, then paste.
 
 ```html
 <!DOCTYPE html>
@@ -484,20 +482,4 @@ if(!CONFIG.apiKey){
 </script>
 </body>
 </html>
-```
-
-And this goes in the Firebase **Rules** tab:
-
-```json
-{"rules":{
- "users":{"$u":{".read":"auth != null",".write":"auth.uid === $u"}},
- "names":{"$n":{".read":"auth != null",".write":"auth != null && !data.exists() && newData.val() === auth.uid"}},
- "status":{"$u":{".read":"auth != null",".write":"auth.uid === $u"}},
- "requests":{"$u":{".read":"auth.uid === $u","$from":{".write":"auth.uid === $u || auth.uid === $from"}}},
- "friends":{"$u":{".read":"auth.uid === $u","$f":{".write":"auth.uid === $u || (auth.uid === $f && root.child('requests/' + auth.uid + '/' + $u).exists())"}}},
- "games":{"$g":{".read":"data.child('w').val() === auth.uid || data.child('b').val() === auth.uid",".write":"data.child('w').val() === auth.uid || data.child('b').val() === auth.uid || (!data.exists() && newData.child('b').val() === auth.uid)"}},
- "queue":{"$t":{".read":"auth != null",".write":"auth != null"}},
- "starts":{"$u":{".read":"auth.uid === $u",".write":"auth != null"}},
- "invites":{"$u":{".read":"auth.uid === $u",".write":"auth != null"}}
-}}
 ```
